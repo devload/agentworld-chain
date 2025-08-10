@@ -1,0 +1,227 @@
+name: "Full Project Development Chain"
+description: "Complete development cycle with multiple agents collaborating"
+context:
+  project_name: "E-commerce API"
+  target_quality: 9
+  max_iterations: 5
+
+steps:
+  # Phase 1: Requirements and Architecture
+  - id: "requirements_analysis"
+    type: "agent"
+    agent: "architect"
+    prompt: |
+      Design a REST API for an e-commerce platform with these features:
+      - User authentication
+      - Product catalog
+      - Shopping cart
+      - Order management
+      Provide high-level architecture and API endpoints.
+
+  - id: "technical_review"
+    type: "parallel"
+    mergeStrategy: "concat"
+    parallelSteps:
+      - id: "security_architecture"
+        type: "agent"
+        agent: "analyzer"
+        inputFrom: "requirements_analysis"
+        prompt: "Review the architecture from a security perspective. Identify potential vulnerabilities."
+
+      - id: "scalability_review"
+        type: "agent"
+        agent: "architect"
+        inputFrom: "requirements_analysis"
+        prompt: "Evaluate the architecture for scalability. Suggest improvements for handling 1M+ users."
+
+      - id: "api_design_review"
+        type: "agent"
+        agent: "developer"
+        inputFrom: "requirements_analysis"
+        prompt: "Review the API design for RESTful best practices and developer experience."
+
+  # Phase 2: Iterative Development
+  - id: "development_cycle"
+    type: "loop"
+    iterations: 4
+    loopSteps:
+      - id: "select_feature"
+        type: "agent"
+        agent: "architect"
+        prompt: |
+          Iteration ${loop_iteration}: Select the next feature to implement.
+          1st iteration: Authentication
+          2nd iteration: Product Catalog
+          3rd iteration: Shopping Cart
+          4th iteration: Order Management
+
+      - id: "implement_feature"
+        type: "agent"
+        agent: "developer"
+        inputFrom: "select_feature"
+        prompt: |
+          Implement the selected feature with:
+          - Clean, maintainable code
+          - Proper error handling
+          - Input validation
+          - Database interactions
+
+      - id: "code_review"
+        type: "agent"
+        agent: "reviewer"
+        inputFrom: "implement_feature"
+        prompt: |
+          Review the implementation for:
+          - Code quality
+          - Best practices
+          - Potential bugs
+          - Performance issues
+          Rate quality 1-10.
+
+      - id: "write_tests"
+        type: "agent"
+        agent: "tester"
+        inputFrom: "implement_feature"
+        prompt: |
+          Write comprehensive tests including:
+          - Unit tests
+          - Integration tests
+          - Edge cases
+          - Error scenarios
+
+      - id: "improve_if_needed"
+        type: "condition"
+        condition: "code_review contains quality.*[0-6]"
+        thenSteps:
+          - id: "refactor_code"
+            type: "agent"
+            agent: "developer"
+            inputFrom: "code_review"
+            prompt: "Refactor the code based on review feedback. Focus on the identified issues."
+
+          - id: "re_review"
+            type: "agent"
+            agent: "reviewer"
+            inputFrom: "refactor_code"
+            prompt: "Review the refactored code. Confirm improvements were made."
+
+  # Phase 3: Integration and Testing
+  - id: "integration_phase"
+    type: "parallel"
+    mergeStrategy: "concat"
+    parallelSteps:
+      - id: "integration_testing"
+        type: "agent"
+        agent: "tester"
+        prompt: |
+          Design and execute integration tests for all features:
+          - Authentication flow with all endpoints
+          - Cart to order workflow
+          - Data consistency checks
+
+      - id: "performance_testing"
+        type: "agent"
+        agent: "developer"
+        prompt: |
+          Conduct performance analysis:
+          - Response time for each endpoint
+          - Database query optimization
+          - Caching strategies
+
+      - id: "security_testing"
+        type: "agent"
+        agent: "analyzer"
+        prompt: |
+          Perform security testing:
+          - SQL injection
+          - XSS vulnerabilities
+          - Authentication bypass attempts
+          - Rate limiting validation
+
+  # Phase 4: Documentation and Deployment
+  - id: "documentation_phase"
+    type: "parallel"
+    mergeStrategy: "concat"
+    parallelSteps:
+      - id: "api_documentation"
+        type: "agent"
+        agent: "documenter"
+        prompt: |
+          Create API documentation:
+          - OpenAPI/Swagger specification
+          - Authentication guide
+          - Request/response examples
+          - Error codes reference
+
+      - id: "deployment_guide"
+        type: "agent"
+        agent: "architect"
+        prompt: |
+          Create deployment documentation:
+          - Infrastructure requirements
+          - Environment variables
+          - Database setup
+          - Monitoring setup
+
+      - id: "user_guide"
+        type: "agent"
+        agent: "documenter"
+        prompt: |
+          Create user documentation:
+          - Getting started guide
+          - Common use cases
+          - Troubleshooting guide
+          - FAQ section
+
+  # Phase 5: Final Review and Decision
+  - id: "final_quality_check"
+    type: "agent"
+    agent: "reviewer"
+    prompt: |
+      Perform final quality assessment of the entire project.
+      Rate overall quality 1-10.
+      List any critical issues that must be addressed.
+
+  - id: "deployment_decision"
+    type: "condition"
+    condition: "final_quality_check contains quality.*[89]|10"
+    thenSteps:
+      - id: "deployment_approval"
+        type: "agent"
+        agent: "architect"
+        prompt: |
+          APPROVED FOR DEPLOYMENT
+          Provide:
+          - Deployment checklist
+          - Rollback plan
+          - Monitoring alerts to set up
+          - Post-deployment validation steps
+
+      - id: "celebrate"
+        type: "agent"
+        agent: "developer"
+        prompt: "Generate a fun ASCII art to celebrate the successful completion!"
+
+    elseSteps:
+      - id: "critical_fixes"
+        type: "agent"
+        agent: "developer"
+        prompt: |
+          Address the critical issues identified.
+          Create a prioritized action plan.
+
+      - id: "re_evaluation_loop"
+        type: "loop"
+        iterations: 2
+        loopSteps:
+          - id: "fix_implementation"
+            type: "agent"
+            agent: "developer"
+            inputFrom: "critical_fixes"
+            prompt: "Implement the critical fixes."
+
+          - id: "verify_fixes"
+            type: "agent"
+            agent: "tester"
+            inputFrom: "fix_implementation"
+            prompt: "Verify that the critical issues have been resolved."

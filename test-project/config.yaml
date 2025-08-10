@@ -1,0 +1,20 @@
+agentworld:
+  version: "1.0.0"
+
+  storage:
+    type: local
+    database_url: "jdbc:h2:./data/agentworld"
+    event_log_path: "./logs/events.jsonl"
+
+  cost:
+    global_budget_usd: 50.0
+    alert_threshold_pct: 80
+
+  scheduler:
+    max_concurrent_runs: 5
+    queue_size: 100
+
+  logging:
+    level: info
+    console: true
+    file: "./logs/agentworld.log"

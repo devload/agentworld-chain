@@ -1,0 +1,36 @@
+agents:
+  - id: research_bot
+    name: "Research Assistant"
+    role: researcher
+    model: openai:gpt-4o-mini
+    skills:
+      - research
+      - analysis
+      - summarization
+    tools:
+      - web_search
+      - summarize
+    policy:
+      max_concurrency: 2
+      budget_usd: 5.0
+      max_tokens: 4000
+      enable_caching: true
+      retry_attempts: 3
+
+  - id: writer_bot
+    name: "Content Writer"
+    role: writer
+    model: anthropic:sonnet
+    skills:
+      - writing
+      - editing
+      - content_creation
+    tools:
+      - style_guide
+      - grammar_check
+    policy:
+      max_concurrency: 1
+      budget_usd: 10.0
+      max_tokens: 8000
+      enable_caching: true
+      retry_attempts: 3

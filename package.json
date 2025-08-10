@@ -1,0 +1,27 @@
+{
+  "name": "agentworld",
+  "version": "1.0.0",
+  "description": "Agent communication and management system with CLI and Web interfaces",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch adapters/cli/index.js",
+    "start": "node adapters/cli/index.js",
+    "test": "node --test tests/**/*.test.js",
+    "build": "npm test",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "keywords": ["agent", "communication", "cli", "automation"],
+  "author": "AgentWorld Team",
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^11.1.0",
+    "sqlite3": "^5.1.6",
+    "ws": "^8.14.2"
+  },
+  "devDependencies": {
+    "eslint": "^8.55.0",
+    "prettier": "^3.1.0"
+  }
+}

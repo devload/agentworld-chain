@@ -1,0 +1,109 @@
+name: "Code Improvement Chain"
+description: "Multi-stage code improvement with loops and conditions"
+context:
+  max_quality_score: 8
+  improvement_iterations: 3
+
+steps:
+  - id: "initial_analysis"
+    type: "agent"
+    agent: "analyzer"
+    prompt: |
+      Analyze the following code and rate its quality from 1-10:
+      ```java
+      public class UserService {
+          private Map<Long, User> users = new HashMap<>();
+          
+          public User getUser(Long id) {
+              return users.get(id);
+          }
+          
+          public void saveUser(User user) {
+              users.put(user.getId(), user);
+          }
+      }
+      ```
+      Provide a quality score and list major issues.
+
+  - id: "improvement_loop"
+    type: "loop"
+    iterations: 3
+    until: "quality_score > 8"
+    loopSteps:
+      - id: "suggest_improvements"
+        type: "agent"
+        agent: "architect"
+        inputFrom: "initial_analysis"
+        prompt: |
+          Based on the analysis, suggest architectural improvements.
+          Current iteration: ${loop_iteration}
+          Focus on one major improvement per iteration.
+
+      - id: "implement_improvements"
+        type: "agent"
+        agent: "developer"
+        inputFrom: "suggest_improvements"
+        prompt: |
+          Implement the suggested improvements in code.
+          Make the changes concrete and practical.
+
+      - id: "review_changes"
+        type: "agent"
+        agent: "reviewer"
+        inputFrom: "implement_improvements"
+        prompt: |
+          Review the implemented changes.
+          Rate the new quality from 1-10.
+          If quality > 8, say "QUALITY_ACHIEVED".
+
+  - id: "parallel_validation"
+    type: "parallel"
+    mergeStrategy: "concat"
+    parallelSteps:
+      - id: "security_check"
+        type: "agent"
+        agent: "analyzer"
+        inputFrom: "implement_improvements"
+        prompt: "Perform security analysis on the improved code."
+
+      - id: "performance_check"
+        type: "agent"
+        agent: "developer"
+        inputFrom: "implement_improvements"
+        prompt: "Analyze performance implications of the improvements."
+
+      - id: "test_generation"
+        type: "agent"
+        agent: "tester"
+        inputFrom: "implement_improvements"
+        prompt: "Generate comprehensive unit tests for the improved code."
+
+  - id: "quality_decision"
+    type: "condition"
+    condition: "review_changes contains QUALITY_ACHIEVED"
+    thenSteps:
+      - id: "create_documentation"
+        type: "agent"
+        agent: "documenter"
+        prompt: |
+          Create comprehensive documentation for the improved code.
+          Include:
+          - API documentation
+          - Design decisions
+          - Usage examples
+
+      - id: "final_approval"
+        type: "agent"
+        agent: "architect"
+        prompt: "Provide final architectural approval and recommendations."
+    
+    elseSteps:
+      - id: "identify_blockers"
+        type: "agent"
+        agent: "analyzer"
+        prompt: "Identify remaining issues preventing quality achievement."
+
+      - id: "escalation_plan"
+        type: "agent"
+        agent: "architect"
+        prompt: "Create an escalation plan for unresolved quality issues."

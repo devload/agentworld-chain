@@ -1,0 +1,54 @@
+name: "Simple Test Chain"
+description: "A simple chain to test loop and condition features"
+context:
+  topic: "microservices vs monolith"
+
+steps:
+  # Initial discussion
+  - id: "architect_opinion"
+    type: "agent"
+    agent: "architect"
+    prompt: "What are the key advantages of microservices architecture? List 3 points."
+
+  - id: "developer_opinion"
+    type: "agent"
+    agent: "developer"
+    prompt: "What are the practical challenges of microservices? List 3 points."
+
+  # Loop: Get multiple perspectives
+  - id: "perspective_loop"
+    type: "loop"
+    iterations: 2
+    loopSteps:
+      - id: "analyzer_review_${loop_iteration}"
+        type: "agent"
+        agent: "analyzer"
+        inputFrom: "architect_opinion"
+        prompt: |
+          Round ${loop_iteration}: Analyze the trade-offs between microservices and monolith.
+          Consider the previous points and add new insights.
+
+  # Parallel analysis
+  - id: "parallel_analysis"
+    type: "parallel"
+    mergeStrategy: "concat"
+    parallelSteps:
+      - id: "security_perspective"
+        type: "agent"
+        agent: "analyzer"
+        prompt: "Compare security implications of microservices vs monolith."
+
+      - id: "testing_perspective"
+        type: "agent"
+        agent: "tester"
+        prompt: "Compare testing strategies for microservices vs monolith."
+
+  # Final decision
+  - id: "final_recommendation"
+    type: "agent"
+    agent: "architect"
+    inputFrom: "parallel_analysis"
+    prompt: |
+      Based on all the analysis above, provide a final recommendation:
+      Should a startup with 5 developers choose microservices or monolith?
+      Be specific and practical.

@@ -1,0 +1,61 @@
+name: "Demo Visualization Chain"
+description: "Demonstrates planning and execution visualization features"
+context:
+  task: "Create a simple REST API"
+
+steps:
+  # Step 1: Initial planning
+  - id: "initial_design"
+    type: "agent"
+    agent: "architect"
+    prompt: "Design a simple REST API for a todo list. List just 3 endpoints briefly."
+
+  # Step 2: Loop for implementation
+  - id: "implementation_loop"
+    type: "loop"
+    iterations: 2
+    loopSteps:
+      - id: "implement_endpoint_${loop_iteration}"
+        type: "agent"
+        agent: "developer"
+        inputFrom: "initial_design"
+        prompt: |
+          Iteration ${loop_iteration}: Implement one endpoint from the design.
+          Keep it very brief - just show the method signature.
+
+  # Step 3: Parallel review
+  - id: "parallel_review"
+    type: "parallel"
+    mergeStrategy: "concat"
+    parallelSteps:
+      - id: "code_quality_check"
+        type: "agent"
+        agent: "reviewer"
+        prompt: "Review code quality. Provide 2 brief points."
+      
+      - id: "security_check"
+        type: "agent"
+        agent: "analyzer"
+        prompt: "Check for security issues. List 2 brief points."
+
+  # Step 4: Conditional improvement
+  - id: "needs_improvement"
+    type: "condition"
+    condition: "code_quality_check contains 'issue' or 'problem'"
+    thenSteps:
+      - id: "refactor"
+        type: "agent"
+        agent: "developer"
+        prompt: "Refactor the code to address issues. Be brief."
+    elseSteps:
+      - id: "document"
+        type: "agent"
+        agent: "documenter"
+        prompt: "Write brief API documentation (2-3 lines)."
+
+  # Step 5: Final summary
+  - id: "final_summary"
+    type: "agent"
+    agent: "architect"
+    inputFrom: "parallel_review"
+    prompt: "Provide a final 2-line summary of the API implementation."

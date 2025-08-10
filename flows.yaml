@@ -1,0 +1,40 @@
+flows:
+  content_blog:
+    description: "Create a blog post from research to publication"
+    steps:
+      - name: research
+        assign: research_bot
+        task:
+          type: research
+          goal: "Research the given topic thoroughly"
+          constraints:
+            - "max_cost: $2"
+            - "timeout: 15min"
+      - name: outline
+        assign: writer_bot
+        task:
+          type: write
+          goal: "Create an outline based on research"
+          constraints:
+            - "max_cost: $3"
+            - "timeout: 10min"
+      - name: draft
+        assign: writer_bot
+        task:
+          type: write
+          goal: "Write full blog post from outline"
+          constraints:
+            - "max_cost: $5"
+            - "timeout: 20min"
+
+  bug_triage:
+    description: "Analyze and categorize bug reports"
+    steps:
+      - name: analyze
+        assign: research_bot
+        task:
+          type: analyze
+          goal: "Analyze bug report and gather context"
+          constraints:
+            - "max_cost: $1"
+            - "timeout: 5min"
